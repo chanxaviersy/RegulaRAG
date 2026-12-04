@@ -30,6 +30,70 @@ Confidence: 0.358   Grounded: True
 
 ---
 
+## 繁體中文（香港）
+
+**針對金融法規嘅檢索增強問答系統，附帶引證同忠實度檢查。**
+
+合規分析員問一個問題 —— 「*結算會員喺清算合約嘅持倉上限係幾多？*」—— 系統會回傳數值、寫出呢個數值嘅句子，同埋指出係邊條規則寫明咗。當證據唔足以支撐一個答案，系統會老實話唔知，而唔係靠估。
+
+系統刻意採用抽取式設計，永遠唔會改寫原文：每一句陳述都係法規文本嘅逐字片段，而且答案會附帶呢啲片段喺原文嘅位置，讓覆核人可以對返原文核對。
+
+```text
+$ regulrag ask "What is the equity position limit in contracts for clearing member firms?"
+
+6,947,500
+
+Support: A covered participant must not establish or maintain a net position in
+equity exceeding 6,947,500 contracts on a designated contract market. A covered
+participant must collect initial margin equal to at least 17.5% of the market value
+of any equity position.
+
+Citations:
+  REG-EX-101 § Position Limits (1) [REG-EX-101-ART-01] (SEC)
+
+Confidence: 0.358   Grounded: True
+```
+
+**點解要做呢個專案**
+
+檢索增強生成通常只用「答案啱唔啱」去評估，但喺受規管嘅場景，真正要處理嘅失效模式係：答案行文流暢、數值亦都啱，引用嘅規則卻根本無寫過呢件事。
+
+呢個專案將引證同忠實度當成一級輸出，每個答案都會分開報告四樣嘢：
+
+| 輸出 | 回答緊嘅問題 |
+|---|---|
+| `text` | 答案係咩？ |
+| `supporting_text` | 呢個答案係由法規入面邊啲字眼衍生？ |
+| `citations` | 答案建基於邊一條？ |
+| `faithfulness` | 引述嘅片段係咪真係出現喺所引用嘅條文入面？ |
+
+一個引用咗錯誤條文、但數值啱嘅答案，喺呢套評估入面會拎到差成績 —— 呢個正正就係重點。
+
+**評估結果**
+
+喺保留作測試嘅分割上量度。分割係按法規做，唔會有同一份法規同時出現喺兩邊 —— 因為同一份法規嘅條文共用模板同詞彙，如果按問題分割，近似重複嘅內容就會同時出現喺兩邊。
+
+| 指標 | 混合檢索 | 只有 BM25 | 只有稠密檢索 |
+|---|---|---|---|
+| 答案 exact match | **0.86** | 0.86 | 0.86 |
+| 答案 token F1 | **0.86** | 0.84 | 0.86 |
+| 檢索 recall@5 | **0.98** | 0.98 | 0.98 |
+| 檢索 MRR | **0.91** | 0.90 | 0.88 |
+| 忠實度 | **1.00** | 1.00 | 1.00 |
+| 引證 precision | 0.49 | 0.50 | 0.53 |
+| 引證 recall | 0.50 | 0.52 | 0.53 |
+
+**常用指令**
+
+```bash
+regulrag ask "..."        # 提問
+regulrag search "..."     # 純檢索
+regulrag regulations      # 列出語料庫入面嘅法規
+regulrag evaluate         # 跑內置評估
+```
+
+---
+
 ## Why this project exists
 
 Retrieval-augmented generation is usually evaluated on whether the answer
