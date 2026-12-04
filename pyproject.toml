@@ -9,7 +9,7 @@ description = "Retrieval-augmented question answering over financial regulations
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Xavier Chan", email = "chanxaviersy@gmail.com" }]
+authors = [{ name = "Xiangyu Chen (Xavier)", email = "chanxaviersy@gmail.com" }]
 keywords = [
     "rag",
     "retrieval",
